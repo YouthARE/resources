@@ -137,14 +137,6 @@ tr:hover td { background: #f0fdf9; }
   <div class="pin-card">
     <h2>Welcome</h2>
     <p>Enter your PIN to continue</p>
-    <select id="pin-program-select" class="pin-input" style="letter-spacing:normal; margin-bottom:12px;">
-      <option value="">— Select your program —</option>
-      <option value="JLS">JLS</option>
-      <option value="Workshop01">Workshop01</option>
-      <option value="Workshop02">Workshop02</option>
-      <option value="Workshop03">Workshop03</option>
-      <option value="Workshop04">Workshop04</option>
-    </select>
     <input type="password" id="pin-input" class="pin-input" placeholder="Enter PIN" maxlength="8" inputmode="numeric" />
     <div class="pin-error" id="pin-error"></div>
     <button class="pin-btn" onclick="checkPin()">Enter</button>
@@ -340,8 +332,14 @@ tr:hover td { background: #f0fdf9; }
 
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyWnf23kv98S8HME6H8u76FrMztNzLtRvuaSoEa-zmqipq6tRF5B9cNow6rAF6kC0k0/exec";
-const MEMBER_PIN = "1249";
 const ADMIN_PIN = "9128";
+const PROGRAM_PIN_MAP = {
+  "1249": "JLS",
+  "2601": "Workshop01",
+  "2602": "Workshop02",
+  "2603": "Workshop03",
+  "2604": "Workshop04"
+};
 
 const CATEGORY_COST = {
   "Service": 1, "Book": 2, "Game": 3, "Sports Gear": 4, "Clothing": 4,
@@ -362,14 +360,12 @@ let entryType = "Work";
 
 // ─── PIN / AUTH ───────────────────────────────────────────────
 function checkPin() {
-  const prog = document.getElementById("pin-program-select").value;
   const pin = document.getElementById("pin-input").value.trim();
   const err = document.getElementById("pin-error");
-  if (!prog) { err.textContent = "Please select your program."; return; }
   if (pin === ADMIN_PIN) {
-    isAdmin = true; currentProgram = prog; launchApp();
-  } else if (pin === MEMBER_PIN) {
-    isAdmin = false; currentProgram = prog; launchApp();
+    isAdmin = true; currentProgram = "JLS"; launchApp();
+  } else if (PROGRAM_PIN_MAP[pin]) {
+    isAdmin = false; currentProgram = PROGRAM_PIN_MAP[pin]; launchApp();
   } else {
     err.textContent = "Incorrect PIN. Please try again.";
     document.getElementById("pin-input").value = "";
@@ -400,7 +396,6 @@ function signOut() {
   document.getElementById("signout-btn").style.display = "none";
   document.getElementById("pin-input").value = "";
   document.getElementById("pin-error").textContent = "";
-  document.getElementById("pin-program-select").value = "";
   document.querySelectorAll(".admin-only").forEach(el => el.style.display = "none");
 }
 
